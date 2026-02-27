@@ -1,0 +1,97 @@
+#include <stdio.h>
+#include <stdlib.h> 
+#include <time.h> 
+
+void generegraphe(int n, int m, int arete[m][2]){
+    srand(time(NULL));
+    for(int i=0; i<m; i++){
+        arete[i][0] = rand()%n;
+        arete[i][1] = rand()%n;
+    }
+}
+
+void composante(int n, int m, int arete[m][2], int comp[n]){
+    for(int i=0;i<n;i++){
+        comp[i]=i;
+    }
+    for(int i=0;i<m;i++){
+        if(comp[arete[i][0]] != comp[arete[i][1]]){
+            int c=comp[arete[i][1]];
+            for(int j=0;j<n;j++){
+                if(comp[j]==c)
+                    comp[j]=comp[arete[i][0]];
+            }
+        }
+    }
+}
+
+void taille(int n, int cpt[n], int comp[n]){
+
+    for(int i=0;i<n;i++){   
+        cpt[i]=0;
+    }
+
+    for(int i=0; i<n; i++){
+        cpt[comp[i]]++;
+    }
+/*
+    for(int i=0;i<n;i++){
+        if(cpt[i]!=0){
+            printf("Composante %d de taille %d\n", i, cpt[i]);
+        }
+    }
+*/
+}
+
+void taillesComp(int n, int tailles[n]){
+    int cpt[n];
+    for(int i=0;i<n;i++){   
+        cpt[i]=0;
+    }
+
+    for(int i=0; i<n; i++){
+        if(tailles[i]!=0){
+            cpt[tailles[i]]++;
+        }
+    }
+
+    for(int i=0;i<n;i++){
+        if(cpt[i]!=0){
+            if(i==1){
+                printf("Il y a %d points isolés.\n",cpt[i]);
+            }
+            else{
+                printf("Il y a %d composantes de taille %d\n", cpt[i], i);
+            }
+        }
+    }
+
+
+}
+
+int main(){
+
+    int n=10000,m=5000;
+    int arete[m][2];
+    int comp[n];
+    int tailles[n];
+
+    generegraphe(n,m,arete);
+    composante(n,m,arete,comp);
+
+
+    for(int i=0;i<m;i++){
+        printf("(%d,%d)",arete[i][0],arete[i][1]);
+    }
+    printf("\n");
+
+    for(int i=0;i<n;i++){
+        printf("%d ",comp[i]);
+    }
+    printf("\n");
+
+    taille(n, tailles, comp);
+    taillesComp(n, tailles);
+
+    return 0;
+}

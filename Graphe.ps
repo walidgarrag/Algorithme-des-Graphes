@@ -1,0 +1,164 @@
+#include <stdio.h>
+#include <stdlib.h>
+#include <time.h>
+
+#define NMAX 20 // nombre de sommets maximum
+int adj[NMAX][NMAX];        // Matrice d'adjacence
+int couleur[NMAX][NMAX];    // Ensemble de couleurs par sommet
+int nb_couleurs[NMAX];      // Nombre de couleurs attribuées par sommet
+int N;                      // Nombre de sommets choisi par l'utilisateur
+
+// Générer un graphe aléatoire avec probabilité p
+void generegraphe(int n, int p) {
+    for (int i = 0; i < n; i++) {
+        for (int j = i + 1; j < n; j++) {
+            int r = rand() % 100;
+            if (r < p) {
+                adj[i][j] = adj[j][i] = 1;
+            } else {
+                adj[i][j] = adj[j][i] = 0;
+            }
+        }
+        adj[i][i] = 0;
+    }
+}
+
+// Affichage du graphe
+void afficherGraphe(int n) {
+    printf("\nMatrice d'adjacence :\n");
+    for (int i = 0; i < n; i++) {
+        printf("Sommet %d : ", i);
+        for (int j = 0; j < n; j++) {
+            printf("%d ", adj[i][j]);
+        }
+        printf("\n");
+    }
+}
+
+// Calcule la distance réelle entre deux sommets avec BFS
+int distance(int src, int dest) {
+    int visited[NMAX] = {0}, dist[NMAX] = {0};
+    int queue[NMAX], front = 0, rear = 0;
+
+    visited[src] = 1;
+    dist[src] = 0;
+    queue[rear++] = src;
+
+    while (front < rear) {
+        int curr = queue[front++];
+        for (int i = 0; i < N; i++) {
+            if (adj[curr][i] && !visited[i]) {
+                visited[i] = 1;
+                dist[i] = dist[curr] + 1;
+                queue[rear++] = i;
+                if (i == dest) return dist[i];
+            }
+        }
+    }
+    return NMAX + 1; // pas atteignable
+}
+
+// Vérifie que l'attribution des couleurs respecte la contrainte des tons
+int estValide(int x, int couleursChoisies[], int b, int a) {
+    for (int y = 0; y < N; y++) {
+        if (y != x && nb_couleurs[y] > 0) {
+            int d = distance(x, y);
+            int commun = 0;
+            for (int i = 0; i < b; i++) {
+                for (int j = 0; j < nb_couleurs[y]; j++) {
+                    if (couleursChoisies[i] == couleur[y][j]) {
+                        commun++;
+                    }
+                }
+            }
+            if (commun >= d) return 0;
+        }
+    }
+    return 1;
+}
+
+// Algorithme exact récursif pour colorier tous les sommets
+int colorRR(int sommet, int a, int b) {
+    if (sommet == N) return 1;
+
+    for (int c = 1; c <= a - b + 1; c++) {
+        int couleursChoisies[10];
+        for (int i = 0; i < b; i++) {
+            couleursChoisies[i] = c + i;
+        }
+
+        if (estValide(sommet, couleursChoisies, b, a)) {
+            for (int i = 0; i < b; i++) {
+                couleur[sommet][i] = couleursChoisies[i];
+            }
+            nb_couleurs[sommet] = b;
+
+            if (colorRR(sommet + 1, a, b)) return 1;
+        }
+    }
+    return 0;
+}
+
+// Trouver le plus petit a pour une (a, b)-coloration
+        }
+int chi_b(int b) {
+    int a = b;
+    while (1) {
+        for (int i = 0; i < N; i++) {
+            nb_couleurs[i] = 0;
+        }
+        if (colorRR(0, a, b)) return a;
+        a++;
+    }
+}
+
+// Affiche la coloration obtenue
+void afficherColoration(int b) {
+    printf("\nColoration par tons :\n");
+    for (int i = 0; i < N; i++) {
+        printf("Sommet %d : { ", i);
+        for (int j = 0; j < nb_couleurs[i]; j++) {
+            printf("%d ", couleur[i][j]);
+        }
+        printf("}\n");
+    }
+}
+
+// Affiche le nombre réel d’arêtes du graphe
+void afficherDensite() {
+    int total = 0;
+    for (int i = 0; i < N; i++) {
+        for (int j = i + 1; j < N; j++) {
+            if (adj[i][j]) total++;
+        }
+    }
+    printf("\nNombre d'arêtes générées : %d / %d (densité ≈ %.2f%%)\n",
+           total, (N * (N - 1)) / 2, 100.0 * total / ((N * (N - 1)) / 2));
+}
+
+int main() {
+    int p, b;
+    srand(time(NULL)); // initialisation aléatoire une seule fois
+
+    printf("Entrez le nombre de sommets N (max 20) : ");
+    scanf("%d", &N);
+    if (N > NMAX) {
+        printf("Erreur : N trop grand.\n");
+        return 1;
+    }
+
+    printf("Entrez la probabilité d'arête (0-100) : ");
+    scanf("%d", &p);
+    printf("Entrez la valeur de b (nombre de couleurs par sommet) : ");
+    scanf("%d", &b);
+
+    generegraphe(N, p);
+    afficherGraphe(N);
+    afficherDensite();
+
+    int a = chi_b(b);
+    printf("\n(a, %d)-coloration obtenue avec a = %d couleurs.\n", b, a);
+    afficherColoration(b);
+
+    return 0;
+}
